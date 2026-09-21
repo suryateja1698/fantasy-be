@@ -1,7 +1,7 @@
 .PHONY: postgres postgres-down build run clean
 
 # Start postgres in the background
-postgres:
+start:
 	docker compose up -d postgres
 
 # Stop postgres
@@ -10,7 +10,7 @@ postgres-down:
 
 # Build the server binary
 build:
-	go build -o bin/server ./cmd/server
+	go build -o ./app ./cmd/server
 
 # Run the server directly
 run:

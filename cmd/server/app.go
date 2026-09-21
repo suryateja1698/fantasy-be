@@ -16,7 +16,7 @@ import (
 )
 
 func InitLogger() kitlog.Logger {
-	logger := kitlog.NewLogfmtLogger(os.Stderr)
+	logger := kitlog.NewJSONLogger(os.Stderr)
 	logger = kitlog.With(logger, "ts", kitlog.DefaultTimestampUTC)
 	logger = kitlog.With(logger, "caller", kitlog.DefaultCaller)
 	return logger
