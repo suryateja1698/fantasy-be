@@ -37,6 +37,12 @@ func MakeHTTPHandler(endpoints endpoint.UserEndpoints, logger kitlog.Logger) htt
 		options...,
 	))
 
+	r.Methods("GET").Path("/health").HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"status": "ok"}`))
+	})
+
 	return r
 }
 
