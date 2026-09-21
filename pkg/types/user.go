@@ -1,6 +1,7 @@
 package types
 
 import (
+	"errors"
 	"github.com/suryateja1698/fantasy-be/pkg/models"
 )
 
@@ -18,10 +19,9 @@ type RegisterUserResponse struct {
 	Err  string       `json:"err,omitempty"`
 }
 
-func (r RegisterUserResponse) error() error {
+func (r RegisterUserResponse) Failed() error {
 	if r.Err != "" {
-		// Return error type later if needed
-		return nil
+		return errors.New(r.Err)
 	}
 	return nil
 }
@@ -35,9 +35,9 @@ type GetUserResponse struct {
 	Err  string       `json:"err,omitempty"`
 }
 
-func (r GetUserResponse) error() error {
+func (r GetUserResponse) Failed() error {
 	if r.Err != "" {
-		return nil
+		return errors.New(r.Err)
 	}
 	return nil
 }

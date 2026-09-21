@@ -1,7 +1,7 @@
 .PHONY: postgres postgres-down build run clean
 
 # Start postgres in the background
-postgres:
+start:
 	docker compose up -d postgres
 
 # Stop postgres
