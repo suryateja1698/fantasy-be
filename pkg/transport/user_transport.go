@@ -7,24 +7,14 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
-	"github.com/go-kit/kit/transport"
 	httptransport "github.com/go-kit/kit/transport/http"
-	kitlog "github.com/go-kit/log"
-	
+
 	"github.com/suryateja1698/fantasy-be/pkg/endpoint"
 	"github.com/suryateja1698/fantasy-be/pkg/types"
 )
 
-// MakeHTTPHandler mounts all of the service endpoints into an http.Handler.
-func MakeHTTPHandler(endpoints endpoint.UserEndpoints, logger kitlog.Logger) http.Handler {
-	gin.SetMode(gin.ReleaseMode)
-	r := gin.New()
-	r.Use(gin.Recovery())
-
-	options := []httptransport.ServerOption{
-		httptransport.ServerErrorHandler(transport.NewLogErrorHandler(logger)),
-		httptransport.ServerErrorEncoder(encodeError),
-	}
+// MakeUserHTTPHandler mounts all of the service endpoints into an http.Handler.
+func MakeUserHTTPHandler(r *gin.RouterGroup, endpoints endpoint.UserEndpoints, options []httptransport.ServerOption) {
 
 	registerHandler := httptransport.NewServer(
 		endpoints.RegisterUserEndpoint,
@@ -76,8 +66,6 @@ func MakeHTTPHandler(endpoints endpoint.UserEndpoints, logger kitlog.Logger) htt
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"status": "ok"})
 	})
-
-	return r
 }
 
 func decodeRegisterUserRequest(_ context.Context, r *http.Request) (request interface{}, err error) {
