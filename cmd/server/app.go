@@ -1,10 +1,14 @@
 package main
 
 import (
+	"context"
+	"encoding/json"
 	"net/http"
 	"os"
 
+	"github.com/gin-gonic/gin"
 	kitlog "github.com/go-kit/log"
+	httptransport "github.com/go-kit/kit/transport/http"
 	"github.com/joho/godotenv"
 	"github.com/suryateja1698/fantasy-be/pkg/endpoint"
 	"github.com/suryateja1698/fantasy-be/pkg/models"
@@ -41,7 +45,15 @@ func InitDB(logger kitlog.Logger) *gorm.DB {
 
 	// AutoMigrate
 	logger.Log("msg", "Running database migrations")
-	err = db.AutoMigrate(&models.User{}, &models.Session{})
+	err = db.AutoMigrate(
+		&models.User{},
+		&models.Session{},
+		&models.RealTeam{},
+		&models.Player{},
+		&models.Gameweek{},
+		&models.Fixture{},
+		&models.PlayerGameweekStat{},
+	)
 	if err != nil {
 		logger.Log("msg", "Failed to run migrations", "err", err)
 		os.Exit(1)
@@ -52,7 +64,46 @@ func InitDB(logger kitlog.Logger) *gorm.DB {
 
 func InitRoutes(db *gorm.DB, logger kitlog.Logger) http.Handler {
 	userRepo := repositories.NewUserRepository(db)
+	gameRepo := repositories.NewGameRepository(db)
+
 	userService := services.NewUserService(userRepo, logger)
+	gameService := services.NewGameService(gameRepo, logger)
+
 	userEndpoints := endpoint.MakeUserEndpoints(userService)
-	return transport.MakeHTTPHandler(userEndpoints, logger)
+	gameEndpoints := endpoint.MakeGameEndpoints(gameService)
+
+	options := []httptransport.ServerOption{
+		httptransport.ServerErrorEncoder(func(ctx context.Context, err error, w http.ResponseWriter) {
+			w.WriteHeader(http.StatusInternalServerError)
+			json.NewEncoder(w).Encode(map[string]interface{}{
+				"error": err.Error(),
+			})
+		}),
+	}
+
+	// Routes
+	r := gin.Default()
+
+	// CORS config (for frontend integration)
+	r.Use(func(c *gin.Context) {
+		c.Writer.Header().Set("Access-Control-Allow-Origin", "http://localhost:3000") // Frontend URL
+		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
+		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, GET, OPTIONS, PUT, DELETE")
+		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization")
+
+		if c.Request.Method == "OPTIONS" {
+			c.AbortWithStatus(204)
+			return
+		}
+
+		c.Next()
+	})
+
+	api := r.Group("/api")
+	transport.MakeUserHTTPHandler(api, userEndpoints, options)
+
+	gameAPI := api.Group("/game")
+	transport.MakeGameHTTPHandler(gameAPI, gameEndpoints, options)
+
+	return r
 }

@@ -1,0 +1,47 @@
+package types
+
+import "time"
+
+type RealTeamResponse struct {
+	ID        uint   `json:"id"`
+	Name      string `json:"name"`
+	ShortName string `json:"short_name"`
+	LogoURL   string `json:"logo_url"`
+}
+
+type FixtureResponse struct {
+	ID          uint             `json:"id"`
+	GameweekID  uint             `json:"gameweek_id"`
+	HomeTeam    RealTeamResponse `json:"home_team"`
+	AwayTeam    RealTeamResponse `json:"away_team"`
+	KickoffTime time.Time        `json:"kickoff_time"`
+	HomeScore   int              `json:"home_score"`
+	AwayScore   int              `json:"away_score"`
+	IsFinished  bool             `json:"is_finished"`
+}
+
+type GameweekResponse struct {
+	ID           uint              `json:"id"`
+	Name         string            `json:"name"`
+	DeadlineTime time.Time         `json:"deadline_time"`
+	IsFinished   bool              `json:"is_finished"`
+	Fixtures     []FixtureResponse `json:"fixtures"`
+}
+
+type GetGameweeksResponse struct {
+	Gameweeks []GameweekResponse `json:"gameweeks"`
+}
+
+type PlayerResponse struct {
+	ID            uint   `json:"id"`
+	Name          string `json:"name"`
+	Club          string `json:"club"`
+	Position      string `json:"position"`
+	Price         float64 `json:"price"`
+	TotalPoints   int    `json:"total_points"`
+	AveragePoints float64 `json:"average_points"`
+}
+
+type GetPlayersResponse struct {
+	Players []PlayerResponse `json:"players"`
+}
