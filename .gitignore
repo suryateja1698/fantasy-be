@@ -1,3 +1,5 @@
 .app
 app
 .env
+.server
+server

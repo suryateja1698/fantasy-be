@@ -11,6 +11,9 @@ import (
 // UserEndpoints holds all Go kit endpoints for the User service.
 type UserEndpoints struct {
 	RegisterUserEndpoint endpoint.Endpoint
+	LoginUserEndpoint    endpoint.Endpoint
+	RefreshUserEndpoint  endpoint.Endpoint
+	LogoutUserEndpoint   endpoint.Endpoint
 	GetUserEndpoint      endpoint.Endpoint
 }
 
@@ -18,6 +21,9 @@ type UserEndpoints struct {
 func MakeUserEndpoints(s services.UserService) UserEndpoints {
 	return UserEndpoints{
 		RegisterUserEndpoint: makeRegisterUserEndpoint(s),
+		LoginUserEndpoint:    makeLoginUserEndpoint(s),
+		RefreshUserEndpoint:  makeRefreshUserEndpoint(s),
+		LogoutUserEndpoint:   makeLogoutUserEndpoint(s),
 		GetUserEndpoint:      makeGetUserEndpoint(s),
 	}
 }
@@ -41,5 +47,38 @@ func makeGetUserEndpoint(s services.UserService) endpoint.Endpoint {
 			return types.GetUserResponse{Err: err.Error()}, nil
 		}
 		return types.GetUserResponse{User: u}, nil
+	}
+}
+
+func makeLoginUserEndpoint(s services.UserService) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req := request.(types.LoginUserRequest)
+		accessToken, refreshToken, err := s.LoginUser(ctx, req.Email, req.Password)
+		if err != nil {
+			return types.LoginUserResponse{Err: err.Error()}, nil
+		}
+		return types.LoginUserResponse{AccessToken: accessToken, RefreshToken: refreshToken}, nil
+	}
+}
+
+func makeRefreshUserEndpoint(s services.UserService) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req := request.(types.RefreshUserRequest)
+		accessToken, refreshToken, err := s.RefreshUser(ctx, req.RefreshToken)
+		if err != nil {
+			return types.LoginUserResponse{Err: err.Error()}, nil // Reuse LoginUserResponse to set cookies
+		}
+		return types.LoginUserResponse{AccessToken: accessToken, RefreshToken: refreshToken}, nil
+	}
+}
+
+func makeLogoutUserEndpoint(s services.UserService) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req := request.(types.LogoutUserRequest)
+		err := s.LogoutUser(ctx, req.RefreshToken)
+		if err != nil {
+			return types.LogoutUserResponse{Err: err.Error()}, nil
+		}
+		return types.LogoutUserResponse{Success: true}, nil
 	}
 }

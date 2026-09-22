@@ -41,7 +41,7 @@ func InitDB(logger kitlog.Logger) *gorm.DB {
 
 	// AutoMigrate
 	logger.Log("msg", "Running database migrations")
-	err = db.AutoMigrate(&models.User{})
+	err = db.AutoMigrate(&models.User{}, &models.Session{})
 	if err != nil {
 		logger.Log("msg", "Failed to run migrations", "err", err)
 		os.Exit(1)

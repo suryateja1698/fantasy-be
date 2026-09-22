@@ -41,3 +41,41 @@ func (r GetUserResponse) Failed() error {
 	}
 	return nil
 }
+
+type LoginUserRequest struct {
+	Email    string `json:"email"`
+	Password string `json:"password"`
+}
+
+type LoginUserResponse struct {
+	AccessToken  string `json:"-"` // Not returning in JSON, used for cookies
+	RefreshToken string `json:"-"` // Not returning in JSON, used for cookies
+	Err          string `json:"err,omitempty"`
+}
+
+func (r LoginUserResponse) Failed() error {
+	if r.Err != "" {
+		return errors.New(r.Err)
+	}
+	return nil
+}
+
+type RefreshUserRequest struct {
+	RefreshToken string `json:"-"` // From cookie
+}
+
+type LogoutUserRequest struct {
+	RefreshToken string `json:"-"` // From cookie
+}
+
+type LogoutUserResponse struct {
+	Success bool   `json:"success"`
+	Err     string `json:"err,omitempty"`
+}
+
+func (r LogoutUserResponse) Failed() error {
+	if r.Err != "" {
+		return errors.New(r.Err)
+	}
+	return nil
+}
