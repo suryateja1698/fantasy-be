@@ -16,6 +16,9 @@ type UserRepository interface {
 	GetUserByEmail(ctx context.Context, email string) (*models.User, error)
 	GetUserByUsername(ctx context.Context, username string) (*models.User, error)
 	GetUserByTeamName(ctx context.Context, teamName string) (*models.User, error)
+	CreateSession(ctx context.Context, session *models.Session) error
+	GetSessionByRefreshToken(ctx context.Context, token string) (*models.Session, error)
+	DeleteSession(ctx context.Context, token string) error
 }
 
 type userRepository struct {
@@ -79,4 +82,24 @@ func (r *userRepository) GetUserByTeamName(ctx context.Context, teamName string)
 		return nil, err
 	}
 	return &user, nil
+}
+
+func (r *userRepository) CreateSession(ctx context.Context, session *models.Session) error {
+	return r.db.WithContext(ctx).Create(session).Error
+}
+
+func (r *userRepository) GetSessionByRefreshToken(ctx context.Context, token string) (*models.Session, error) {
+	var session models.Session
+	err := r.db.WithContext(ctx).Where("refresh_token = ?", token).First(&session).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errors.New("session not found")
+		}
+		return nil, err
+	}
+	return &session, nil
+}
+
+func (r *userRepository) DeleteSession(ctx context.Context, token string) error {
+	return r.db.WithContext(ctx).Where("refresh_token = ?", token).Delete(&models.Session{}).Error
 }
