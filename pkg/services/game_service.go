@@ -71,19 +71,13 @@ func (s *gameService) GetGameweeks(ctx context.Context) (*types.GetGameweeksResp
 }
 
 func (s *gameService) GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string) (*types.GetPlayersResponse, error) {
-	players, err := s.repo.GetPlayersWithStats(ctx)
+	players, err := s.repo.GetPlayersWithStats(ctx, position, club)
 	if err != nil {
 		return nil, err
 	}
 
 	var res types.GetPlayersResponse
 	for _, p := range players {
-		if position != "" && position != "All Positions" && p.Position != position {
-			continue
-		}
-		if club != "" && club != "All Clubs" && p.RealTeam.Name != club {
-			continue
-		}
 
 		var avg float64
 		if p.MatchesPlayed > 0 {

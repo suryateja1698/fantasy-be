@@ -10,7 +10,7 @@ import (
 
 type GameRepository interface {
 	GetGameweeksWithFixtures(ctx context.Context) ([]models.Gameweek, error)
-	GetPlayersWithStats(ctx context.Context) ([]PlayerWithStats, error)
+	GetPlayersWithStats(ctx context.Context, position string, club string) ([]PlayerWithStats, error)
 }
 
 type PlayerWithStats struct {
@@ -38,16 +38,24 @@ func (r *gameRepository) GetGameweeksWithFixtures(ctx context.Context) ([]models
 	return gameweeks, err
 }
 
-func (r *gameRepository) GetPlayersWithStats(ctx context.Context) ([]PlayerWithStats, error) {
+func (r *gameRepository) GetPlayersWithStats(ctx context.Context, position string, club string) ([]PlayerWithStats, error) {
 	var players []PlayerWithStats
 	
-	// Query to get players, preloading RealTeam is tricky with raw SQL, so we'll use GORM's capabilities
-	err := r.db.WithContext(ctx).
+	query := r.db.WithContext(ctx).
 		Model(&models.Player{}).
 		Select("players.*, COUNT(pgs.id) as matches_played, COALESCE(SUM(pgs.points), 0) as calculated_total_points").
 		Joins("LEFT JOIN player_gameweek_stats pgs ON players.id = pgs.player_id AND pgs.minutes_played > 0").
-		Preload("RealTeam").
-		Group("players.id").
+		Preload("RealTeam")
+
+	if position != "" && position != "All Positions" {
+		query = query.Where("players.position = ?", position)
+	}
+
+	if club != "" && club != "All Clubs" {
+		query = query.Joins("JOIN real_teams rt ON players.real_team_id = rt.id").Where("rt.name = ?", club)
+	}
+
+	err := query.Group("players.id").
 		Order("calculated_total_points DESC").
 		Find(&players).Error
 
