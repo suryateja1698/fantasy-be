@@ -50,6 +50,8 @@ func main() {
 	teams := []models.RealTeam{
 		{Name: "Arsenal", ShortName: "ARS", LogoURL: "https://dummyimage.com/100x100/f00/fff&text=ARS"},
 		{Name: "Chelsea", ShortName: "CHE", LogoURL: "https://dummyimage.com/100x100/00f/fff&text=CHE"},
+		{Name: "Real Madrid", ShortName: "RMA", LogoURL: "https://dummyimage.com/100x100/fff/000&text=RMA"},
+		{Name: "Barcelona", ShortName: "BAR", LogoURL: "https://dummyimage.com/100x100/a00/00a&text=BAR"},
 	}
 
 	for i := range teams {
@@ -68,6 +70,16 @@ func main() {
 		{Name: "Nicolas Jackson", RealTeamID: teams[1].ID, Position: "FWD", Price: 7.5, IsActive: true},
 		{Name: "Levi Colwill", RealTeamID: teams[1].ID, Position: "DEF", Price: 4.5, IsActive: true},
 		{Name: "Robert Sanchez", RealTeamID: teams[1].ID, Position: "GK", Price: 4.5, IsActive: true},
+
+		{Name: "Vinicius Junior", RealTeamID: teams[2].ID, Position: "FWD", Price: 11.0, IsActive: true},
+		{Name: "Jude Bellingham", RealTeamID: teams[2].ID, Position: "MID", Price: 10.5, IsActive: true},
+		{Name: "Eder Militao", RealTeamID: teams[2].ID, Position: "DEF", Price: 6.0, IsActive: true},
+		{Name: "Thibaut Courtois", RealTeamID: teams[2].ID, Position: "GK", Price: 6.0, IsActive: true},
+		
+		{Name: "Robert Lewandowski", RealTeamID: teams[3].ID, Position: "FWD", Price: 10.0, IsActive: true},
+		{Name: "Lamine Yamal", RealTeamID: teams[3].ID, Position: "MID", Price: 8.0, IsActive: true},
+		{Name: "Ronald Araujo", RealTeamID: teams[3].ID, Position: "DEF", Price: 5.5, IsActive: true},
+		{Name: "Marc-Andre ter Stegen", RealTeamID: teams[3].ID, Position: "GK", Price: 5.5, IsActive: true},
 	}
 
 	for i := range players {
@@ -95,6 +107,15 @@ func main() {
 			KickoffTime: time.Now().Add(-6 * 24 * time.Hour),
 			HomeScore:   2,
 			AwayScore:   1,
+			IsFinished:  true,
+		},
+		{
+			GameweekID:  gameweeks[0].ID,
+			HomeTeamID:  teams[2].ID,
+			AwayTeamID:  teams[3].ID,
+			KickoffTime: time.Now().Add(-5 * 24 * time.Hour),
+			HomeScore:   3,
+			AwayScore:   2,
 			IsFinished:  true,
 		},
 	}
@@ -133,6 +154,30 @@ func main() {
 			MinutesPlayed: 90,
 			Goals:         1,
 			Points:        7,
+		},
+		{
+			PlayerID:      players[8].ID, // Vinicius
+			GameweekID:    gameweeks[0].ID,
+			FixtureID:     fixtures[1].ID,
+			MinutesPlayed: 90,
+			Goals:         2,
+			Points:        10,
+		},
+		{
+			PlayerID:      players[9].ID, // Bellingham
+			GameweekID:    gameweeks[0].ID,
+			FixtureID:     fixtures[1].ID,
+			MinutesPlayed: 90,
+			Goals:         1,
+			Points:        7,
+		},
+		{
+			PlayerID:      players[12].ID, // Lewandowski
+			GameweekID:    gameweeks[0].ID,
+			FixtureID:     fixtures[1].ID,
+			MinutesPlayed: 90,
+			Goals:         2,
+			Points:        10,
 		},
 	}
 
