@@ -42,6 +42,13 @@ type PlayerResponse struct {
 	AveragePoints float64 `json:"average_points"`
 }
 
+type GetPlayersRequest struct {
+	SortBy    string `json:"sort_by"`
+	SortOrder string `json:"sort_order"`
+	Position  string `json:"position"`
+	Club      string `json:"club"`
+}
+
 type GetPlayersResponse struct {
 	Players []PlayerResponse `json:"players"`
 }
