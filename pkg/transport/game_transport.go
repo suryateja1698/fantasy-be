@@ -9,6 +9,7 @@ import (
 	httptransport "github.com/go-kit/kit/transport/http"
 
 	"github.com/suryateja1698/fantasy-be/pkg/endpoint"
+	"github.com/suryateja1698/fantasy-be/pkg/types"
 )
 
 func MakeGameHTTPHandler(r *gin.RouterGroup, endpoints endpoint.GameEndpoints, options []httptransport.ServerOption) {
@@ -21,7 +22,7 @@ func MakeGameHTTPHandler(r *gin.RouterGroup, endpoints endpoint.GameEndpoints, o
 
 	playersHandler := httptransport.NewServer(
 		endpoints.GetPlayersEndpoint,
-		decodeEmptyRequest,
+		decodeGetPlayersRequest,
 		encodeGameResponse,
 		options...,
 	)
@@ -32,6 +33,27 @@ func MakeGameHTTPHandler(r *gin.RouterGroup, endpoints endpoint.GameEndpoints, o
 
 func decodeEmptyRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	return nil, nil
+}
+
+func decodeGetPlayersRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	sortBy := r.URL.Query().Get("sortBy")
+	sortOrder := r.URL.Query().Get("sortOrder")
+	position := r.URL.Query().Get("position")
+	club := r.URL.Query().Get("club")
+
+	if sortBy == "" {
+		sortBy = "total_points"
+	}
+	if sortOrder == "" {
+		sortOrder = "desc"
+	}
+
+	return types.GetPlayersRequest{
+		SortBy:    sortBy,
+		SortOrder: sortOrder,
+		Position:  position,
+		Club:      club,
+	}, nil
 }
 
 func encodeGameResponse(_ context.Context, w http.ResponseWriter, response interface{}) error {

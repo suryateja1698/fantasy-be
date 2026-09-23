@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"sort"
 
 	"github.com/go-kit/log"
 
@@ -11,7 +12,7 @@ import (
 
 type GameService interface {
 	GetGameweeks(ctx context.Context) (*types.GetGameweeksResponse, error)
-	GetPlayers(ctx context.Context) (*types.GetPlayersResponse, error)
+	GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string) (*types.GetPlayersResponse, error)
 }
 
 type gameService struct {
@@ -69,7 +70,7 @@ func (s *gameService) GetGameweeks(ctx context.Context) (*types.GetGameweeksResp
 	return &res, nil
 }
 
-func (s *gameService) GetPlayers(ctx context.Context) (*types.GetPlayersResponse, error) {
+func (s *gameService) GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string) (*types.GetPlayersResponse, error) {
 	players, err := s.repo.GetPlayersWithStats(ctx)
 	if err != nil {
 		return nil, err
@@ -77,6 +78,13 @@ func (s *gameService) GetPlayers(ctx context.Context) (*types.GetPlayersResponse
 
 	var res types.GetPlayersResponse
 	for _, p := range players {
+		if position != "" && position != "All Positions" && p.Position != position {
+			continue
+		}
+		if club != "" && club != "All Clubs" && p.RealTeam.Name != club {
+			continue
+		}
+
 		var avg float64
 		if p.MatchesPlayed > 0 {
 			avg = float64(p.CalculatedTotalPoints) / float64(p.MatchesPlayed)
@@ -91,6 +99,54 @@ func (s *gameService) GetPlayers(ctx context.Context) (*types.GetPlayersResponse
 			AveragePoints: avg,
 		})
 	}
+
+	sort.Slice(res.Players, func(i, j int) bool {
+		p1, p2 := res.Players[i], res.Players[j]
+
+		isLess := false
+		isEqual := false
+
+		switch sortBy {
+		case "name":
+			isLess = p1.Name < p2.Name
+			isEqual = p1.Name == p2.Name
+		case "club":
+			isLess = p1.Club < p2.Club
+			isEqual = p1.Club == p2.Club
+		case "total_points":
+			isLess = p1.TotalPoints < p2.TotalPoints
+			isEqual = p1.TotalPoints == p2.TotalPoints
+		case "avg_points":
+			isLess = p1.AveragePoints < p2.AveragePoints
+			isEqual = p1.AveragePoints == p2.AveragePoints
+		case "price":
+			isLess = p1.Price < p2.Price
+			isEqual = p1.Price == p2.Price
+		default:
+			// Default to total_points
+			isLess = p1.TotalPoints < p2.TotalPoints
+			isEqual = p1.TotalPoints == p2.TotalPoints
+		}
+
+		if !isEqual {
+			if sortOrder == "desc" {
+				return !isLess
+			}
+			return isLess
+		}
+
+		// Tie-breakers: total_points (desc), average_points (desc), price (desc)
+		if p1.TotalPoints != p2.TotalPoints {
+			return p1.TotalPoints > p2.TotalPoints
+		}
+		if p1.AveragePoints != p2.AveragePoints {
+			return p1.AveragePoints > p2.AveragePoints
+		}
+		if p1.Price != p2.Price {
+			return p1.Price > p2.Price
+		}
+		return p1.Name < p2.Name
+	})
 
 	return &res, nil
 }
