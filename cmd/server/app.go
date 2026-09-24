@@ -107,6 +107,25 @@ func InitRoutes(db *gorm.DB, logger kitlog.Logger) http.Handler {
 	gameAPI.Use(middleware.AuthMiddleware())
 	transport.MakeGameHTTPHandler(gameAPI, gameEndpoints, options)
 
+	// Protected user endpoints
+	protectedUserAPI := api.Group("/users")
+	protectedUserAPI.Use(middleware.AuthMiddleware())
+	protectedUserAPI.GET("/me", func(c *gin.Context) {
+		userID, exists := c.Get("user_id")
+		if !exists {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
+			return
+		}
+		
+		// Fetch user from DB directly or use the service
+		var user models.User
+		if err := db.First(&user, userID).Error; err != nil {
+			c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"user": user})
+	})
+
 	// Admin API setup
 	adminRepo := repositories.NewAdminRepository(db)
 	adminService := services.NewAdminService(adminRepo, logger)
