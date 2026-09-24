@@ -156,6 +156,7 @@ func (s *userService) LoginUser(ctx context.Context, email, password string) (st
 	// Generate Access Token (6 hours)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id": user.ID,
+		"is_admin": user.IsAdmin,
 		"exp":     time.Now().Add(6 * time.Hour).Unix(),
 	})
 	accessToken, err := token.SignedString([]byte(jwtSecret))
@@ -207,9 +208,16 @@ func (s *userService) RefreshUser(ctx context.Context, refreshToken string) (str
 		return "", "", errors.New("internal server error")
 	}
 
+	// Get user to fetch latest IsAdmin status
+	user, err := s.repo.GetUserByID(ctx, session.UserID)
+	if err != nil {
+		return "", "", err
+	}
+
 	// Generate new Access Token (6 hours)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id": session.UserID,
+		"is_admin": user.IsAdmin,
 		"exp":     time.Now().Add(6 * time.Hour).Unix(),
 	})
 	newAccessToken, err := token.SignedString([]byte(jwtSecret))

@@ -7,8 +7,8 @@ import (
 	"os"
 
 	"github.com/gin-gonic/gin"
-	kitlog "github.com/go-kit/log"
 	httptransport "github.com/go-kit/kit/transport/http"
+	kitlog "github.com/go-kit/log"
 	"github.com/joho/godotenv"
 	"github.com/suryateja1698/fantasy-be/pkg/endpoint"
 	"github.com/suryateja1698/fantasy-be/pkg/middleware"
@@ -106,6 +106,16 @@ func InitRoutes(db *gorm.DB, logger kitlog.Logger) http.Handler {
 	gameAPI := api.Group("/game")
 	gameAPI.Use(middleware.AuthMiddleware())
 	transport.MakeGameHTTPHandler(gameAPI, gameEndpoints, options)
+
+	// Admin API setup
+	adminRepo := repositories.NewAdminRepository(db)
+	adminService := services.NewAdminService(adminRepo, logger)
+	adminEndpoints := endpoint.MakeAdminEndpoints(adminService)
+
+	adminAPI := api.Group("/admin")
+	adminAPI.Use(middleware.AuthMiddleware(), middleware.AdminMiddleware())
+
+	transport.MakeAdminHTTPHandler(adminAPI, adminEndpoints, options)
 
 	return r
 }
