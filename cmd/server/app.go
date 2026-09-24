@@ -11,6 +11,7 @@ import (
 	httptransport "github.com/go-kit/kit/transport/http"
 	"github.com/joho/godotenv"
 	"github.com/suryateja1698/fantasy-be/pkg/endpoint"
+	"github.com/suryateja1698/fantasy-be/pkg/middleware"
 	"github.com/suryateja1698/fantasy-be/pkg/models"
 	"github.com/suryateja1698/fantasy-be/pkg/repositories"
 	"github.com/suryateja1698/fantasy-be/pkg/services"
@@ -103,6 +104,7 @@ func InitRoutes(db *gorm.DB, logger kitlog.Logger) http.Handler {
 	transport.MakeUserHTTPHandler(api, userEndpoints, options)
 
 	gameAPI := api.Group("/game")
+	gameAPI.Use(middleware.AuthMiddleware())
 	transport.MakeGameHTTPHandler(gameAPI, gameEndpoints, options)
 
 	return r
