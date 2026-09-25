@@ -24,6 +24,8 @@ type GameweekResponse struct {
 	ID           uint              `json:"id"`
 	Name         string            `json:"name"`
 	DeadlineTime time.Time         `json:"deadline_time"`
+	StartTime    time.Time         `json:"start_time"`
+	EndTime      time.Time         `json:"end_time"`
 	IsFinished   bool              `json:"is_finished"`
 	Fixtures     []FixtureResponse `json:"fixtures"`
 }

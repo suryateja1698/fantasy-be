@@ -1,4 +1,4 @@
-.PHONY: postgres postgres-down build run clean seed-admin seed-data
+.PHONY: postgres postgres-down build run clean seed-admin seed-data reset-db
 
 # Start postgres in the background
 start:
@@ -27,3 +27,7 @@ seed-admin:
 # Seed database with dummy data
 seed-data:
 	go run ./cmd/seeder
+
+# Reset database by dropping all tables
+reset-db:
+	docker exec fantasy_postgres psql -U postgres -d fantasy_db -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"

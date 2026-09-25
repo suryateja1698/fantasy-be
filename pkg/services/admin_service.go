@@ -2,11 +2,15 @@ package services
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"regexp"
 
 	"github.com/go-kit/log"
 	"github.com/go-kit/log/level"
 	"github.com/suryateja1698/fantasy-be/pkg/models"
 	"github.com/suryateja1698/fantasy-be/pkg/repositories"
+	"gorm.io/gorm"
 )
 
 type AdminService interface {
@@ -47,7 +51,63 @@ func (s *adminService) UpdatePlayer(ctx context.Context, id string, player *mode
 	return player, nil
 }
 
+func (s *adminService) validateGameweekTimeline(ctx context.Context, gw *models.Gameweek) error {
+	matched, _ := regexp.MatchString(`^Gameweek \d+$`, gw.Name)
+	if !matched {
+		return errors.New("gameweek name must be in format 'Gameweek <number>'")
+	}
+
+	// 1. Self-Consistency checks
+	if !gw.StartTime.Before(gw.EndTime) {
+		return errors.New("start time must be before end time")
+	}
+	if !gw.DeadlineTime.Before(gw.StartTime) && !gw.DeadlineTime.Equal(gw.StartTime) {
+		return errors.New("deadline time must be before or equal to start time")
+	}
+
+	// 2. Parse Gameweek Number
+	var num int
+	fmt.Sscanf(gw.Name, "Gameweek %d", &num)
+
+	if gw.ID == 0 {
+		// Creating: Strict sequential append-only
+		latestGw, err := s.repo.GetLatestGameweek(ctx)
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			return errors.New("internal server error fetching latest gameweek")
+		}
+		if latestGw != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			if !gw.StartTime.After(latestGw.EndTime) {
+				return errors.New("new gameweek must start after the end time of the latest gameweek")
+			}
+			var latestNum int
+			fmt.Sscanf(latestGw.Name, "Gameweek %d", &latestNum)
+			if num != latestNum+1 {
+				return fmt.Errorf("gameweek name must be 'Gameweek %d' to follow the sequence", latestNum+1)
+			}
+		} else {
+			if num != 1 {
+				return errors.New("first gameweek must be 'Gameweek 1'")
+			}
+		}
+	} else {
+		// Updating: General overlap check
+		hasOverlap, err := s.repo.CheckGameweekOverlap(ctx, gw.ID, gw.StartTime, gw.EndTime)
+		if err != nil {
+			return errors.New("internal server error checking gameweek overlap")
+		}
+		if hasOverlap {
+			return errors.New("gameweek times overlap with an existing gameweek")
+		}
+	}
+
+	return nil
+}
+
 func (s *adminService) CreateGameweek(ctx context.Context, gw *models.Gameweek) (*models.Gameweek, error) {
+	if err := s.validateGameweekTimeline(ctx, gw); err != nil {
+		level.Error(s.logger).Log("msg", "Validation failed for create gameweek", "err", err)
+		return nil, err
+	}
 	if err := s.repo.CreateGameweek(ctx, gw); err != nil {
 		level.Error(s.logger).Log("msg", "Failed to create gameweek", "err", err)
 		return nil, err
@@ -56,6 +116,10 @@ func (s *adminService) CreateGameweek(ctx context.Context, gw *models.Gameweek) 
 }
 
 func (s *adminService) UpdateGameweek(ctx context.Context, id string, gw *models.Gameweek) (*models.Gameweek, error) {
+	if err := s.validateGameweekTimeline(ctx, gw); err != nil {
+		level.Error(s.logger).Log("msg", "Validation failed for update gameweek", "err", err)
+		return nil, err
+	}
 	if err := s.repo.UpdateGameweek(ctx, id, gw); err != nil {
 		level.Error(s.logger).Log("msg", "Failed to update gameweek", "err", err, "id", id)
 		return nil, err

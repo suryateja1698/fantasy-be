@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"time"
 
 	"github.com/suryateja1698/fantasy-be/pkg/models"
 	"gorm.io/gorm"
@@ -15,6 +16,8 @@ type AdminRepository interface {
 	CreateFixture(ctx context.Context, fixture *models.Fixture) error
 	UpdateFixture(ctx context.Context, id string, fixture *models.Fixture) error
 	CreateRealTeam(ctx context.Context, team *models.RealTeam) error
+	GetLatestGameweek(ctx context.Context) (*models.Gameweek, error)
+	CheckGameweekOverlap(ctx context.Context, id uint, start time.Time, end time.Time) (bool, error)
 }
 
 type adminRepository struct {
@@ -66,4 +69,20 @@ func (r *adminRepository) UpdateFixture(ctx context.Context, id string, fixture 
 
 func (r *adminRepository) CreateRealTeam(ctx context.Context, team *models.RealTeam) error {
 	return r.db.WithContext(ctx).Create(team).Error
+}
+
+func (r *adminRepository) GetLatestGameweek(ctx context.Context) (*models.Gameweek, error) {
+	var gw models.Gameweek
+	err := r.db.WithContext(ctx).Order("end_time DESC").First(&gw).Error
+	return &gw, err
+}
+
+func (r *adminRepository) CheckGameweekOverlap(ctx context.Context, id uint, start time.Time, end time.Time) (bool, error) {
+	var count int64
+	query := r.db.WithContext(ctx).Model(&models.Gameweek{}).
+		Where("id != ?", id).
+		Where("start_time < ? AND end_time > ?", end, start)
+
+	err := query.Count(&count).Error
+	return count > 0, err
 }

@@ -40,6 +40,8 @@ func (s *gameService) GetGameweeks(ctx context.Context) (*types.GetGameweeksResp
 			ID:           gw.ID,
 			Name:         gw.Name,
 			DeadlineTime: gw.DeadlineTime,
+			StartTime:    gw.StartTime,
+			EndTime:      gw.EndTime,
 			IsFinished:   gw.IsFinished,
 			Fixtures:     []types.FixtureResponse{},
 		}
