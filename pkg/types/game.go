@@ -52,3 +52,7 @@ type GetPlayersRequest struct {
 type GetPlayersResponse struct {
 	Players []PlayerResponse `json:"players"`
 }
+
+type GetClubsResponse struct {
+	Clubs []RealTeamResponse `json:"clubs"`
+}

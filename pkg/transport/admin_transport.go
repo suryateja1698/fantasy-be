@@ -54,11 +54,18 @@ func MakeAdminHTTPHandler(r *gin.RouterGroup, endpoints endpoint.AdminEndpoints,
 		encodeResponse,
 		options...,
 	)))
+
+	r.POST("/clubs", gin.WrapH(httptransport.NewServer(
+		endpoints.CreateRealTeamEndpoint,
+		decodeCreateRealTeamRequest,
+		encodeResponse,
+		options...,
+	)))
 }
 
 func decodeCreatePlayerRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req types.CreatePlayerRequest
-	if err := json.NewDecoder(r.Body).Decode(&req.Player); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return nil, err
 	}
 	return req, nil
@@ -79,7 +86,7 @@ func decodeUpdatePlayerRequest(_ context.Context, r *http.Request) (interface{},
 	
 	id = getIDFromPath(r.URL.Path)
 
-	if err := json.NewDecoder(r.Body).Decode(&req.Player); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return nil, err
 	}
 	req.ID = id
@@ -88,7 +95,7 @@ func decodeUpdatePlayerRequest(_ context.Context, r *http.Request) (interface{},
 
 func decodeCreateGameweekRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req types.CreateGameweekRequest
-	if err := json.NewDecoder(r.Body).Decode(&req.Gameweek); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return nil, err
 	}
 	return req, nil
@@ -97,7 +104,7 @@ func decodeCreateGameweekRequest(_ context.Context, r *http.Request) (interface{
 func decodeUpdateGameweekRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req types.UpdateGameweekRequest
 	id := getIDFromPath(r.URL.Path)
-	if err := json.NewDecoder(r.Body).Decode(&req.Gameweek); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return nil, err
 	}
 	req.ID = id
@@ -106,7 +113,7 @@ func decodeUpdateGameweekRequest(_ context.Context, r *http.Request) (interface{
 
 func decodeCreateFixtureRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req types.CreateFixtureRequest
-	if err := json.NewDecoder(r.Body).Decode(&req.Fixture); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return nil, err
 	}
 	return req, nil
@@ -115,7 +122,7 @@ func decodeCreateFixtureRequest(_ context.Context, r *http.Request) (interface{}
 func decodeUpdateFixtureRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req types.UpdateFixtureRequest
 	id := getIDFromPath(r.URL.Path)
-	if err := json.NewDecoder(r.Body).Decode(&req.Fixture); err != nil {
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return nil, err
 	}
 	req.ID = id
@@ -131,4 +138,12 @@ func getIDFromPath(path string) string {
 		return parts[len(parts)-1]
 	}
 	return ""
+}
+
+func decodeCreateRealTeamRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req types.CreateRealTeamRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		return nil, err
+	}
+	return req, nil
 }

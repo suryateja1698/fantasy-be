@@ -16,6 +16,7 @@ type AdminService interface {
 	UpdateGameweek(ctx context.Context, id string, gw *models.Gameweek) (*models.Gameweek, error)
 	CreateFixture(ctx context.Context, fixture *models.Fixture) (*models.Fixture, error)
 	UpdateFixture(ctx context.Context, id string, fixture *models.Fixture) (*models.Fixture, error)
+	CreateRealTeam(ctx context.Context, team *models.RealTeam) (*models.RealTeam, error)
 }
 
 type adminService struct {
@@ -76,4 +77,12 @@ func (s *adminService) UpdateFixture(ctx context.Context, id string, fixture *mo
 		return nil, err
 	}
 	return fixture, nil
+}
+
+func (s *adminService) CreateRealTeam(ctx context.Context, team *models.RealTeam) (*models.RealTeam, error) {
+	if err := s.repo.CreateRealTeam(ctx, team); err != nil {
+		level.Error(s.logger).Log("msg", "Failed to create real team", "err", err)
+		return nil, err
+	}
+	return team, nil
 }

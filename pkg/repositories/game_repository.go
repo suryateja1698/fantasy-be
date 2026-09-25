@@ -11,6 +11,7 @@ import (
 type GameRepository interface {
 	GetGameweeksWithFixtures(ctx context.Context) ([]models.Gameweek, error)
 	GetPlayersWithStats(ctx context.Context, position string, club string) ([]PlayerWithStats, error)
+	GetClubs(ctx context.Context) ([]models.RealTeam, error)
 }
 
 type PlayerWithStats struct {
@@ -60,4 +61,10 @@ func (r *gameRepository) GetPlayersWithStats(ctx context.Context, position strin
 		Find(&players).Error
 
 	return players, err
+}
+
+func (r *gameRepository) GetClubs(ctx context.Context) ([]models.RealTeam, error) {
+	var clubs []models.RealTeam
+	err := r.db.WithContext(ctx).Order("name ASC").Find(&clubs).Error
+	return clubs, err
 }

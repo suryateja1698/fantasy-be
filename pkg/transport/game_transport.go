@@ -27,8 +27,16 @@ func MakeGameHTTPHandler(r *gin.RouterGroup, endpoints endpoint.GameEndpoints, o
 		options...,
 	)
 
+	clubsHandler := httptransport.NewServer(
+		endpoints.GetClubsEndpoint,
+		decodeEmptyRequest,
+		encodeGameResponse,
+		options...,
+	)
+
 	r.GET("/gameweeks", gin.WrapH(gameweeksHandler))
 	r.GET("/players", gin.WrapH(playersHandler))
+	r.GET("/clubs", gin.WrapH(clubsHandler))
 }
 
 func decodeEmptyRequest(_ context.Context, r *http.Request) (interface{}, error) {

@@ -108,3 +108,19 @@ type AppError struct {
 func (e *AppError) Error() string {
 	return e.Message
 }
+
+type CreateRealTeamRequest struct {
+	RealTeam models.RealTeam `json:"real_team"`
+}
+
+type CreateRealTeamResponse struct {
+	RealTeam *models.RealTeam `json:"real_team,omitempty"`
+	Err      string           `json:"err,omitempty"`
+}
+
+func (r CreateRealTeamResponse) Failed() error {
+	if r.Err != "" {
+		return &AppError{Message: r.Err}
+	}
+	return nil
+}

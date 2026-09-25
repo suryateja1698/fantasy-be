@@ -1,4 +1,4 @@
-.PHONY: postgres postgres-down build run clean
+.PHONY: postgres postgres-down build run clean seed-admin seed-data
 
 # Start postgres in the background
 start:
@@ -19,3 +19,11 @@ run:
 # Clean built binaries
 clean:
 	rm -rf bin/
+
+# Seed admin user
+seed-admin:
+	go run ./cmd/seed
+
+# Seed database with dummy data
+seed-data:
+	go run ./cmd/seeder

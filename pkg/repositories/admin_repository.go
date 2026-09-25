@@ -14,6 +14,7 @@ type AdminRepository interface {
 	UpdateGameweek(ctx context.Context, id string, gw *models.Gameweek) error
 	CreateFixture(ctx context.Context, fixture *models.Fixture) error
 	UpdateFixture(ctx context.Context, id string, fixture *models.Fixture) error
+	CreateRealTeam(ctx context.Context, team *models.RealTeam) error
 }
 
 type adminRepository struct {
@@ -61,4 +62,8 @@ func (r *adminRepository) UpdateFixture(ctx context.Context, id string, fixture 
 	}
 	fixture.ID = f.ID
 	return r.db.WithContext(ctx).Save(fixture).Error
+}
+
+func (r *adminRepository) CreateRealTeam(ctx context.Context, team *models.RealTeam) error {
+	return r.db.WithContext(ctx).Create(team).Error
 }

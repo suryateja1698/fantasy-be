@@ -13,6 +13,7 @@ import (
 type GameService interface {
 	GetGameweeks(ctx context.Context) (*types.GetGameweeksResponse, error)
 	GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string) (*types.GetPlayersResponse, error)
+	GetClubs(ctx context.Context) (*types.GetClubsResponse, error)
 }
 
 type gameService struct {
@@ -142,5 +143,22 @@ func (s *gameService) GetPlayers(ctx context.Context, sortBy string, sortOrder s
 		return p1.Name < p2.Name
 	})
 
+	return &res, nil
+}
+
+func (s *gameService) GetClubs(ctx context.Context) (*types.GetClubsResponse, error) {
+	clubs, err := s.repo.GetClubs(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var res types.GetClubsResponse
+	for _, c := range clubs {
+		res.Clubs = append(res.Clubs, types.RealTeamResponse{
+			ID:        c.ID,
+			Name:      c.Name,
+			ShortName: c.ShortName,
+			LogoURL:   c.LogoURL,
+		})
+	}
 	return &res, nil
 }

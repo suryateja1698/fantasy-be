@@ -15,6 +15,7 @@ type AdminEndpoints struct {
 	UpdateGameweekEndpoint endpoint.Endpoint
 	CreateFixtureEndpoint  endpoint.Endpoint
 	UpdateFixtureEndpoint  endpoint.Endpoint
+	CreateRealTeamEndpoint endpoint.Endpoint
 }
 
 func MakeAdminEndpoints(s services.AdminService) AdminEndpoints {
@@ -25,6 +26,7 @@ func MakeAdminEndpoints(s services.AdminService) AdminEndpoints {
 		UpdateGameweekEndpoint: makeUpdateGameweekEndpoint(s),
 		CreateFixtureEndpoint:  makeCreateFixtureEndpoint(s),
 		UpdateFixtureEndpoint:  makeUpdateFixtureEndpoint(s),
+		CreateRealTeamEndpoint: makeCreateRealTeamEndpoint(s),
 	}
 }
 
@@ -91,5 +93,16 @@ func makeUpdateFixtureEndpoint(s services.AdminService) endpoint.Endpoint {
 			return types.UpdateFixtureResponse{Err: err.Error()}, nil
 		}
 		return types.UpdateFixtureResponse{Fixture: fixture}, nil
+	}
+}
+
+func makeCreateRealTeamEndpoint(s services.AdminService) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req := request.(types.CreateRealTeamRequest)
+		team, err := s.CreateRealTeam(ctx, &req.RealTeam)
+		if err != nil {
+			return types.CreateRealTeamResponse{Err: err.Error()}, nil
+		}
+		return types.CreateRealTeamResponse{RealTeam: team}, nil
 	}
 }
