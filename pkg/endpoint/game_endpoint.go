@@ -11,6 +11,7 @@ import (
 
 type GameEndpoints struct {
 	GetGameweeksEndpoint endpoint.Endpoint
+	GetFixturesEndpoint  endpoint.Endpoint
 	GetPlayersEndpoint   endpoint.Endpoint
 	GetClubsEndpoint     endpoint.Endpoint
 }
@@ -18,6 +19,7 @@ type GameEndpoints struct {
 func MakeGameEndpoints(s services.GameService) GameEndpoints {
 	return GameEndpoints{
 		GetGameweeksEndpoint: makeGetGameweeksEndpoint(s),
+		GetFixturesEndpoint:  makeGetFixturesEndpoint(s),
 		GetPlayersEndpoint:   makeGetPlayersEndpoint(s),
 		GetClubsEndpoint:     makeGetClubsEndpoint(s),
 	}
@@ -26,6 +28,13 @@ func MakeGameEndpoints(s services.GameService) GameEndpoints {
 func makeGetGameweeksEndpoint(s services.GameService) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		return s.GetGameweeks(ctx)
+	}
+}
+
+func makeGetFixturesEndpoint(s services.GameService) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req := request.(types.GetFixturesRequest)
+		return s.GetFixtures(ctx, req.GameweekID)
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	httptransport "github.com/go-kit/kit/transport/http"
@@ -16,6 +17,13 @@ func MakeGameHTTPHandler(r *gin.RouterGroup, endpoints endpoint.GameEndpoints, o
 	gameweeksHandler := httptransport.NewServer(
 		endpoints.GetGameweeksEndpoint,
 		decodeEmptyRequest,
+		encodeGameResponse,
+		options...,
+	)
+
+	fixturesHandler := httptransport.NewServer(
+		endpoints.GetFixturesEndpoint,
+		decodeGetFixturesRequest,
 		encodeGameResponse,
 		options...,
 	)
@@ -35,12 +43,22 @@ func MakeGameHTTPHandler(r *gin.RouterGroup, endpoints endpoint.GameEndpoints, o
 	)
 
 	r.GET("/gameweeks", gin.WrapH(gameweeksHandler))
+	r.GET("/fixtures", gin.WrapH(fixturesHandler))
 	r.GET("/players", gin.WrapH(playersHandler))
 	r.GET("/clubs", gin.WrapH(clubsHandler))
 }
 
 func decodeEmptyRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	return nil, nil
+}
+
+func decodeGetFixturesRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	gwStr := r.URL.Query().Get("gameweek_id")
+	gwID := 0
+	if gwStr != "" && gwStr != "All" {
+		gwID, _ = strconv.Atoi(gwStr)
+	}
+	return types.GetFixturesRequest{GameweekID: gwID}, nil
 }
 
 func decodeGetPlayersRequest(_ context.Context, r *http.Request) (interface{}, error) {

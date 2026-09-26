@@ -27,11 +27,18 @@ type GameweekResponse struct {
 	StartTime    time.Time         `json:"start_time"`
 	EndTime      time.Time         `json:"end_time"`
 	IsFinished   bool              `json:"is_finished"`
-	Fixtures     []FixtureResponse `json:"fixtures"`
 }
 
 type GetGameweeksResponse struct {
 	Gameweeks []GameweekResponse `json:"gameweeks"`
+}
+
+type GetFixturesRequest struct {
+	GameweekID int `json:"gameweek_id"`
+}
+
+type GetFixturesResponse struct {
+	Fixtures []FixtureResponse `json:"fixtures"`
 }
 
 type PlayerResponse struct {

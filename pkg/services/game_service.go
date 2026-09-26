@@ -12,6 +12,7 @@ import (
 
 type GameService interface {
 	GetGameweeks(ctx context.Context) (*types.GetGameweeksResponse, error)
+	GetFixtures(ctx context.Context, gameweekID int) (*types.GetFixturesResponse, error)
 	GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string) (*types.GetPlayersResponse, error)
 	GetClubs(ctx context.Context) (*types.GetClubsResponse, error)
 }
@@ -29,47 +30,56 @@ func NewGameService(repo repositories.GameRepository, logger log.Logger) GameSer
 }
 
 func (s *gameService) GetGameweeks(ctx context.Context) (*types.GetGameweeksResponse, error) {
-	gameweeks, err := s.repo.GetGameweeksWithFixtures(ctx)
+	gameweeks, err := s.repo.GetGameweeks(ctx)
 	if err != nil {
 		return nil, err
 	}
 
 	var res types.GetGameweeksResponse
 	for _, gw := range gameweeks {
-		gwRes := types.GameweekResponse{
+		res.Gameweeks = append(res.Gameweeks, types.GameweekResponse{
 			ID:           gw.ID,
 			Name:         gw.Name,
 			DeadlineTime: gw.DeadlineTime,
 			StartTime:    gw.StartTime,
 			EndTime:      gw.EndTime,
 			IsFinished:   gw.IsFinished,
-			Fixtures:     []types.FixtureResponse{},
-		}
-		for _, f := range gw.Fixtures {
-			gwRes.Fixtures = append(gwRes.Fixtures, types.FixtureResponse{
-				ID:         f.ID,
-				GameweekID: f.GameweekID,
-				HomeTeam: types.RealTeamResponse{
-					ID:        f.HomeTeam.ID,
-					Name:      f.HomeTeam.Name,
-					ShortName: f.HomeTeam.ShortName,
-					LogoURL:   f.HomeTeam.LogoURL,
-				},
-				AwayTeam: types.RealTeamResponse{
-					ID:        f.AwayTeam.ID,
-					Name:      f.AwayTeam.Name,
-					ShortName: f.AwayTeam.ShortName,
-					LogoURL:   f.AwayTeam.LogoURL,
-				},
-				KickoffTime: f.KickoffTime,
-				HomeScore:   f.HomeScore,
-				AwayScore:   f.AwayScore,
-				IsFinished:  f.IsFinished,
-			})
-		}
-		res.Gameweeks = append(res.Gameweeks, gwRes)
+		})
 	}
 
+	return &res, nil
+}
+
+
+func (s *gameService) GetFixtures(ctx context.Context, gameweekID int) (*types.GetFixturesResponse, error) {
+	fixtures, err := s.repo.GetFixtures(ctx, gameweekID)
+	if err != nil {
+		return nil, err
+	}
+
+	var res types.GetFixturesResponse
+	for _, f := range fixtures {
+		res.Fixtures = append(res.Fixtures, types.FixtureResponse{
+			ID:         f.ID,
+			GameweekID: f.GameweekID,
+			HomeTeam: types.RealTeamResponse{
+				ID:        f.HomeTeam.ID,
+				Name:      f.HomeTeam.Name,
+				ShortName: f.HomeTeam.ShortName,
+				LogoURL:   f.HomeTeam.LogoURL,
+			},
+			AwayTeam: types.RealTeamResponse{
+				ID:        f.AwayTeam.ID,
+				Name:      f.AwayTeam.Name,
+				ShortName: f.AwayTeam.ShortName,
+				LogoURL:   f.AwayTeam.LogoURL,
+			},
+			KickoffTime: f.KickoffTime,
+			HomeScore:   f.HomeScore,
+			AwayScore:   f.AwayScore,
+			IsFinished:  f.IsFinished,
+		})
+	}
 	return &res, nil
 }
 
