@@ -127,7 +127,22 @@ func (s *adminService) UpdateGameweek(ctx context.Context, id string, gw *models
 	return gw, nil
 }
 
+func (s *adminService) validateFixtureKickoffTime(ctx context.Context, fixture *models.Fixture) error {
+	gw, err := s.repo.GetGameweekByID(ctx, fixture.GameweekID)
+	if err != nil {
+		return errors.New("failed to fetch gameweek")
+	}
+	if fixture.KickoffTime.Before(gw.StartTime) || fixture.KickoffTime.After(gw.EndTime) {
+		return errors.New("fixture kickoff time must be between gameweek start time and end time")
+	}
+	return nil
+}
+
 func (s *adminService) CreateFixture(ctx context.Context, fixture *models.Fixture) (*models.Fixture, error) {
+	if err := s.validateFixtureKickoffTime(ctx, fixture); err != nil {
+		level.Error(s.logger).Log("msg", "Validation failed for fixture kickoff time", "err", err)
+		return nil, err
+	}
 	if err := s.repo.CreateFixture(ctx, fixture); err != nil {
 		level.Error(s.logger).Log("msg", "Failed to create fixture", "err", err)
 		return nil, err
@@ -136,6 +151,10 @@ func (s *adminService) CreateFixture(ctx context.Context, fixture *models.Fixtur
 }
 
 func (s *adminService) UpdateFixture(ctx context.Context, id string, fixture *models.Fixture) (*models.Fixture, error) {
+	if err := s.validateFixtureKickoffTime(ctx, fixture); err != nil {
+		level.Error(s.logger).Log("msg", "Validation failed for fixture kickoff time", "err", err)
+		return nil, err
+	}
 	if err := s.repo.UpdateFixture(ctx, id, fixture); err != nil {
 		level.Error(s.logger).Log("msg", "Failed to update fixture", "err", err, "id", id)
 		return nil, err

@@ -17,6 +17,7 @@ type AdminRepository interface {
 	UpdateFixture(ctx context.Context, id string, fixture *models.Fixture) error
 	CreateRealTeam(ctx context.Context, team *models.RealTeam) error
 	GetLatestGameweek(ctx context.Context) (*models.Gameweek, error)
+	GetGameweekByID(ctx context.Context, id uint) (*models.Gameweek, error)
 	CheckGameweekOverlap(ctx context.Context, id uint, start time.Time, end time.Time) (bool, error)
 }
 
@@ -74,6 +75,12 @@ func (r *adminRepository) CreateRealTeam(ctx context.Context, team *models.RealT
 func (r *adminRepository) GetLatestGameweek(ctx context.Context) (*models.Gameweek, error) {
 	var gw models.Gameweek
 	err := r.db.WithContext(ctx).Order("end_time DESC").First(&gw).Error
+	return &gw, err
+}
+
+func (r *adminRepository) GetGameweekByID(ctx context.Context, id uint) (*models.Gameweek, error) {
+	var gw models.Gameweek
+	err := r.db.WithContext(ctx).First(&gw, id).Error
 	return &gw, err
 }
 
