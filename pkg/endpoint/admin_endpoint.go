@@ -9,26 +9,30 @@ import (
 )
 
 type AdminEndpoints struct {
-	CreatePlayerEndpoint   endpoint.Endpoint
-	UpdatePlayerEndpoint   endpoint.Endpoint
-	DeletePlayerEndpoint   endpoint.Endpoint
-	CreateGameweekEndpoint endpoint.Endpoint
-	UpdateGameweekEndpoint endpoint.Endpoint
-	CreateFixtureEndpoint  endpoint.Endpoint
-	UpdateFixtureEndpoint  endpoint.Endpoint
-	CreateRealTeamEndpoint endpoint.Endpoint
+	CreatePlayerEndpoint     endpoint.Endpoint
+	UpdatePlayerEndpoint     endpoint.Endpoint
+	DeletePlayerEndpoint     endpoint.Endpoint
+	CreateGameweekEndpoint   endpoint.Endpoint
+	UpdateGameweekEndpoint   endpoint.Endpoint
+	CreateFixtureEndpoint    endpoint.Endpoint
+	UpdateFixtureEndpoint    endpoint.Endpoint
+	CreateRealTeamEndpoint   endpoint.Endpoint
+	GetFixtureStatsEndpoint  endpoint.Endpoint
+	SaveFixtureStatsEndpoint endpoint.Endpoint
 }
 
 func MakeAdminEndpoints(s services.AdminService) AdminEndpoints {
 	return AdminEndpoints{
-		CreatePlayerEndpoint:   makeCreatePlayerEndpoint(s),
-		UpdatePlayerEndpoint:   makeUpdatePlayerEndpoint(s),
-		DeletePlayerEndpoint:   makeDeletePlayerEndpoint(s),
-		CreateGameweekEndpoint: makeCreateGameweekEndpoint(s),
-		UpdateGameweekEndpoint: makeUpdateGameweekEndpoint(s),
-		CreateFixtureEndpoint:  makeCreateFixtureEndpoint(s),
-		UpdateFixtureEndpoint:  makeUpdateFixtureEndpoint(s),
-		CreateRealTeamEndpoint: makeCreateRealTeamEndpoint(s),
+		CreatePlayerEndpoint:     makeCreatePlayerEndpoint(s),
+		UpdatePlayerEndpoint:     makeUpdatePlayerEndpoint(s),
+		DeletePlayerEndpoint:     makeDeletePlayerEndpoint(s),
+		CreateGameweekEndpoint:   makeCreateGameweekEndpoint(s),
+		UpdateGameweekEndpoint:   makeUpdateGameweekEndpoint(s),
+		CreateFixtureEndpoint:    makeCreateFixtureEndpoint(s),
+		UpdateFixtureEndpoint:    makeUpdateFixtureEndpoint(s),
+		CreateRealTeamEndpoint:   makeCreateRealTeamEndpoint(s),
+		GetFixtureStatsEndpoint:  makeGetFixtureStatsEndpoint(s),
+		SaveFixtureStatsEndpoint: makeSaveFixtureStatsEndpoint(s),
 	}
 }
 
@@ -117,5 +121,27 @@ func makeCreateRealTeamEndpoint(s services.AdminService) endpoint.Endpoint {
 			return types.CreateRealTeamResponse{Err: err.Error()}, nil
 		}
 		return types.CreateRealTeamResponse{RealTeam: team}, nil
+	}
+}
+
+func makeGetFixtureStatsEndpoint(s services.AdminService) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req := request.(types.GetFixtureStatsRequest)
+		stats, err := s.GetFixtureStats(ctx, req.FixtureID)
+		if err != nil {
+			return types.GetFixtureStatsResponse{Err: err.Error()}, nil
+		}
+		return types.GetFixtureStatsResponse{Stats: stats}, nil
+	}
+}
+
+func makeSaveFixtureStatsEndpoint(s services.AdminService) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req := request.(types.SaveFixtureStatsRequest)
+		err := s.SaveFixtureStats(ctx, req.Stats)
+		if err != nil {
+			return types.SaveFixtureStatsResponse{Err: err.Error()}, nil
+		}
+		return types.SaveFixtureStatsResponse{}, nil
 	}
 }

@@ -68,6 +68,20 @@ func MakeAdminHTTPHandler(r *gin.RouterGroup, endpoints endpoint.AdminEndpoints,
 		encodeResponse,
 		options...,
 	)))
+
+	r.GET("/fixtures/:id/stats", gin.WrapH(httptransport.NewServer(
+		endpoints.GetFixtureStatsEndpoint,
+		decodeGetFixtureStatsRequest,
+		encodeResponse,
+		options...,
+	)))
+
+	r.POST("/fixtures/:id/stats", gin.WrapH(httptransport.NewServer(
+		endpoints.SaveFixtureStatsEndpoint,
+		decodeSaveFixtureStatsRequest,
+		encodeResponse,
+		options...,
+	)))
 }
 
 func decodeCreatePlayerRequest(_ context.Context, r *http.Request) (interface{}, error) {
@@ -155,6 +169,33 @@ func getIDFromPath(path string) string {
 
 func decodeCreateRealTeamRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req types.CreateRealTeamRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		return nil, err
+	}
+	return req, nil
+}
+
+func decodeGetFixtureStatsRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req types.GetFixtureStatsRequest
+	parts := strings.Split(r.URL.Path, "/")
+	for i, part := range parts {
+		if part == "stats" && i > 0 {
+			req.FixtureID = parts[i-1]
+			break
+		}
+	}
+	return req, nil
+}
+
+func decodeSaveFixtureStatsRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req types.SaveFixtureStatsRequest
+	parts := strings.Split(r.URL.Path, "/")
+	for i, part := range parts {
+		if part == "stats" && i > 0 {
+			req.FixtureID = parts[i-1]
+			break
+		}
+	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		return nil, err
 	}

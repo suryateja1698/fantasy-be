@@ -14,6 +14,8 @@ type PlayerGameweekStat struct {
 	MinutesPlayed int       `gorm:"default:0" json:"minutes_played"`
 	Goals         int       `gorm:"default:0" json:"goals"`
 	Assists       int       `gorm:"default:0" json:"assists"`
+	KeyPasses     int       `gorm:"default:0" json:"key_passes"`
+	Tackles       int       `gorm:"default:0" json:"tackles"`
 	CleanSheet    bool      `gorm:"default:false" json:"clean_sheet"`
 	YellowCards   int       `gorm:"default:0" json:"yellow_cards"`
 	RedCards      int       `gorm:"default:0" json:"red_cards"`

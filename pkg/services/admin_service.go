@@ -22,6 +22,8 @@ type AdminService interface {
 	CreateFixture(ctx context.Context, fixture *models.Fixture) (*models.Fixture, error)
 	UpdateFixture(ctx context.Context, id string, fixture *models.Fixture) (*models.Fixture, error)
 	CreateRealTeam(ctx context.Context, team *models.RealTeam) (*models.RealTeam, error)
+	GetFixtureStats(ctx context.Context, fixtureID string) ([]models.PlayerGameweekStat, error)
+	SaveFixtureStats(ctx context.Context, stats []models.PlayerGameweekStat) error
 }
 
 type adminService struct {
@@ -177,4 +179,21 @@ func (s *adminService) CreateRealTeam(ctx context.Context, team *models.RealTeam
 		return nil, err
 	}
 	return team, nil
+}
+
+func (s *adminService) GetFixtureStats(ctx context.Context, fixtureID string) ([]models.PlayerGameweekStat, error) {
+	stats, err := s.repo.GetFixtureStats(ctx, fixtureID)
+	if err != nil {
+		level.Error(s.logger).Log("msg", "Failed to get fixture stats", "err", err, "fixtureID", fixtureID)
+		return nil, err
+	}
+	return stats, nil
+}
+
+func (s *adminService) SaveFixtureStats(ctx context.Context, stats []models.PlayerGameweekStat) error {
+	if err := s.repo.SaveFixtureStats(ctx, stats); err != nil {
+		level.Error(s.logger).Log("msg", "Failed to save fixture stats", "err", err)
+		return err
+	}
+	return nil
 }

@@ -139,3 +139,35 @@ func (r CreateRealTeamResponse) Failed() error {
 	}
 	return nil
 }
+
+type GetFixtureStatsRequest struct {
+	FixtureID string `json:"-"`
+}
+
+type GetFixtureStatsResponse struct {
+	Stats []models.PlayerGameweekStat `json:"stats"`
+	Err   string                      `json:"err,omitempty"`
+}
+
+func (r GetFixtureStatsResponse) Failed() error {
+	if r.Err != "" {
+		return &AppError{Message: r.Err}
+	}
+	return nil
+}
+
+type SaveFixtureStatsRequest struct {
+	FixtureID string                      `json:"-"`
+	Stats     []models.PlayerGameweekStat `json:"stats"`
+}
+
+type SaveFixtureStatsResponse struct {
+	Err string `json:"err,omitempty"`
+}
+
+func (r SaveFixtureStatsResponse) Failed() error {
+	if r.Err != "" {
+		return &AppError{Message: r.Err}
+	}
+	return nil
+}

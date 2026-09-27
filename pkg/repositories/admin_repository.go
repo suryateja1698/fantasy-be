@@ -20,6 +20,8 @@ type AdminRepository interface {
 	GetLatestGameweek(ctx context.Context) (*models.Gameweek, error)
 	GetGameweekByID(ctx context.Context, id uint) (*models.Gameweek, error)
 	CheckGameweekOverlap(ctx context.Context, id uint, start time.Time, end time.Time) (bool, error)
+	GetFixtureStats(ctx context.Context, fixtureID string) ([]models.PlayerGameweekStat, error)
+	SaveFixtureStats(ctx context.Context, stats []models.PlayerGameweekStat) error
 }
 
 type adminRepository struct {
@@ -97,4 +99,29 @@ func (r *adminRepository) CheckGameweekOverlap(ctx context.Context, id uint, sta
 
 	err := query.Count(&count).Error
 	return count > 0, err
+}
+
+func (r *adminRepository) GetFixtureStats(ctx context.Context, fixtureID string) ([]models.PlayerGameweekStat, error) {
+	var stats []models.PlayerGameweekStat
+	err := r.db.WithContext(ctx).Preload("Player").Where("fixture_id = ?", fixtureID).Find(&stats).Error
+	return stats, err
+}
+
+func (r *adminRepository) SaveFixtureStats(ctx context.Context, stats []models.PlayerGameweekStat) error {
+	// Upsert stats: use Save which updates if primary key is non-zero, creates if zero. 
+	// Wait, we need to make sure we don't duplicate. We can just use gorm.Clauses(clause.OnConflict{UpdateAll: true}).Create(&stats)
+	// But let's keep it simple: we can loop and save, or use Save for all.
+	// We'll iterate and update/create based on PlayerID and FixtureID.
+	
+	for _, stat := range stats {
+		var existing models.PlayerGameweekStat
+		err := r.db.WithContext(ctx).Where("fixture_id = ? AND player_id = ?", stat.FixtureID, stat.PlayerID).First(&existing).Error
+		if err == nil {
+			stat.ID = existing.ID
+			r.db.WithContext(ctx).Save(&stat)
+		} else {
+			r.db.WithContext(ctx).Create(&stat)
+		}
+	}
+	return nil
 }
