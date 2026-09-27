@@ -16,6 +16,7 @@ import (
 type AdminService interface {
 	CreatePlayer(ctx context.Context, player *models.Player) (*models.Player, error)
 	UpdatePlayer(ctx context.Context, id string, player *models.Player) (*models.Player, error)
+	DeletePlayer(ctx context.Context, id string) error
 	CreateGameweek(ctx context.Context, gw *models.Gameweek) (*models.Gameweek, error)
 	UpdateGameweek(ctx context.Context, id string, gw *models.Gameweek) (*models.Gameweek, error)
 	CreateFixture(ctx context.Context, fixture *models.Fixture) (*models.Fixture, error)
@@ -49,6 +50,14 @@ func (s *adminService) UpdatePlayer(ctx context.Context, id string, player *mode
 		return nil, err
 	}
 	return player, nil
+}
+
+func (s *adminService) DeletePlayer(ctx context.Context, id string) error {
+	if err := s.repo.DeletePlayer(ctx, id); err != nil {
+		level.Error(s.logger).Log("msg", "Failed to delete player", "err", err, "id", id)
+		return err
+	}
+	return nil
 }
 
 func (s *adminService) validateGameweekTimeline(ctx context.Context, gw *models.Gameweek) error {

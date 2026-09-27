@@ -27,6 +27,13 @@ func MakeAdminHTTPHandler(r *gin.RouterGroup, endpoints endpoint.AdminEndpoints,
 		options...,
 	)))
 
+	r.DELETE("/players/:id", gin.WrapH(httptransport.NewServer(
+		endpoints.DeletePlayerEndpoint,
+		decodeDeletePlayerRequest,
+		encodeResponse,
+		options...,
+	)))
+
 	r.POST("/gameweeks", gin.WrapH(httptransport.NewServer(
 		endpoints.CreateGameweekEndpoint,
 		decodeCreateGameweekRequest,
@@ -90,6 +97,12 @@ func decodeUpdatePlayerRequest(_ context.Context, r *http.Request) (interface{},
 		return nil, err
 	}
 	req.ID = id
+	return req, nil
+}
+
+func decodeDeletePlayerRequest(_ context.Context, r *http.Request) (interface{}, error) {
+	var req types.DeletePlayerRequest
+	req.ID = getIDFromPath(r.URL.Path)
 	return req, nil
 }
 

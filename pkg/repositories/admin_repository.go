@@ -11,6 +11,7 @@ import (
 type AdminRepository interface {
 	CreatePlayer(ctx context.Context, player *models.Player) error
 	UpdatePlayer(ctx context.Context, id string, player *models.Player) error
+	DeletePlayer(ctx context.Context, id string) error
 	CreateGameweek(ctx context.Context, gw *models.Gameweek) error
 	UpdateGameweek(ctx context.Context, id string, gw *models.Gameweek) error
 	CreateFixture(ctx context.Context, fixture *models.Fixture) error
@@ -40,6 +41,10 @@ func (r *adminRepository) UpdatePlayer(ctx context.Context, id string, player *m
 	}
 	player.ID = p.ID // Ensure we keep the original ID
 	return r.db.WithContext(ctx).Save(player).Error
+}
+
+func (r *adminRepository) DeletePlayer(ctx context.Context, id string) error {
+	return r.db.WithContext(ctx).Delete(&models.Player{}, id).Error
 }
 
 func (r *adminRepository) CreateGameweek(ctx context.Context, gw *models.Gameweek) error {

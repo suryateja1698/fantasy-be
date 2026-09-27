@@ -11,6 +11,7 @@ import (
 type AdminEndpoints struct {
 	CreatePlayerEndpoint   endpoint.Endpoint
 	UpdatePlayerEndpoint   endpoint.Endpoint
+	DeletePlayerEndpoint   endpoint.Endpoint
 	CreateGameweekEndpoint endpoint.Endpoint
 	UpdateGameweekEndpoint endpoint.Endpoint
 	CreateFixtureEndpoint  endpoint.Endpoint
@@ -22,6 +23,7 @@ func MakeAdminEndpoints(s services.AdminService) AdminEndpoints {
 	return AdminEndpoints{
 		CreatePlayerEndpoint:   makeCreatePlayerEndpoint(s),
 		UpdatePlayerEndpoint:   makeUpdatePlayerEndpoint(s),
+		DeletePlayerEndpoint:   makeDeletePlayerEndpoint(s),
 		CreateGameweekEndpoint: makeCreateGameweekEndpoint(s),
 		UpdateGameweekEndpoint: makeUpdateGameweekEndpoint(s),
 		CreateFixtureEndpoint:  makeCreateFixtureEndpoint(s),
@@ -49,6 +51,17 @@ func makeUpdatePlayerEndpoint(s services.AdminService) endpoint.Endpoint {
 			return types.UpdatePlayerResponse{Err: err.Error()}, nil
 		}
 		return types.UpdatePlayerResponse{Player: player}, nil
+	}
+}
+
+func makeDeletePlayerEndpoint(s services.AdminService) endpoint.Endpoint {
+	return func(ctx context.Context, request interface{}) (interface{}, error) {
+		req := request.(types.DeletePlayerRequest)
+		err := s.DeletePlayer(ctx, req.ID)
+		if err != nil {
+			return types.DeletePlayerResponse{Err: err.Error()}, nil
+		}
+		return types.DeletePlayerResponse{}, nil
 	}
 }
 

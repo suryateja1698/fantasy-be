@@ -35,6 +35,21 @@ func (r UpdatePlayerResponse) Failed() error {
 	return nil
 }
 
+type DeletePlayerRequest struct {
+	ID string `json:"-"`
+}
+
+type DeletePlayerResponse struct {
+	Err string `json:"err,omitempty"`
+}
+
+func (r DeletePlayerResponse) Failed() error {
+	if r.Err != "" {
+		return &AppError{Message: r.Err}
+	}
+	return nil
+}
+
 type CreateGameweekRequest struct {
 	Gameweek models.Gameweek `json:"gameweek"`
 }
