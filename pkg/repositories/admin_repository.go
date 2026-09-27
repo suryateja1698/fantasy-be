@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/suryateja1698/fantasy-be/pkg/models"
@@ -114,6 +115,14 @@ func (r *adminRepository) SaveFixtureStats(ctx context.Context, stats []models.P
 	// We'll iterate and update/create based on PlayerID and FixtureID.
 	
 	for _, stat := range stats {
+		var player models.Player
+		if err := r.db.WithContext(ctx).First(&player, stat.PlayerID).Error; err != nil {
+			return err
+		}
+		if stat.CleanSheet && player.Position != "DEF" && player.Position != "GK" {
+			return fmt.Errorf("clean sheet is only applicable to defenders and goalkeepers, player %s is %s", player.Name, player.Position)
+		}
+
 		var existing models.PlayerGameweekStat
 		err := r.db.WithContext(ctx).Where("fixture_id = ? AND player_id = ?", stat.FixtureID, stat.PlayerID).First(&existing).Error
 		if err == nil {
