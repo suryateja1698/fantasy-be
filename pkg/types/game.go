@@ -21,12 +21,12 @@ type FixtureResponse struct {
 }
 
 type GameweekResponse struct {
-	ID           uint              `json:"id"`
-	Name         string            `json:"name"`
-	DeadlineTime time.Time         `json:"deadline_time"`
-	StartTime    time.Time         `json:"start_time"`
-	EndTime      time.Time         `json:"end_time"`
-	IsFinished   bool              `json:"is_finished"`
+	ID           uint      `json:"id"`
+	Name         string    `json:"name"`
+	DeadlineTime time.Time `json:"deadline_time"`
+	StartTime    time.Time `json:"start_time"`
+	EndTime      time.Time `json:"end_time"`
+	IsFinished   bool      `json:"is_finished"`
 }
 
 type GetGameweeksResponse struct {
@@ -42,12 +42,12 @@ type GetFixturesResponse struct {
 }
 
 type PlayerResponse struct {
-	ID            uint   `json:"id"`
-	Name          string `json:"name"`
-	Club          string `json:"club"`
-	Position      string `json:"position"`
+	ID            uint    `json:"id"`
+	Name          string  `json:"name"`
+	Club          string  `json:"club"`
+	Position      string  `json:"position"`
 	Price         float64 `json:"price"`
-	TotalPoints   int    `json:"total_points"`
+	TotalPoints   int     `json:"total_points"`
 	AveragePoints float64 `json:"average_points"`
 }
 

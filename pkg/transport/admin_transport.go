@@ -94,9 +94,9 @@ func decodeCreatePlayerRequest(_ context.Context, r *http.Request) (interface{},
 
 func decodeUpdatePlayerRequest(_ context.Context, r *http.Request) (interface{}, error) {
 	var req types.UpdatePlayerRequest
-	
-	// Since gin.WrapH loses access to Gin's context params easily without some context trick, 
-	// we will manually parse the URL to get the ID, but it's better to fetch from query 
+
+	// Since gin.WrapH loses access to Gin's context params easily without some context trick,
+	// we will manually parse the URL to get the ID, but it's better to fetch from query
 	// or body for go-kit wrapped Gin if it doesn't map cleanly.
 	// We'll rely on the path parsing here.
 	id := "" // For now, we will assume it's in the body or URL. Let's fix this for Gin wrapped HTTP handler.
@@ -104,7 +104,7 @@ func decodeUpdatePlayerRequest(_ context.Context, r *http.Request) (interface{},
 	// An alternative for go-kit with gin is to parse from URL path.
 	// path is like /api/admin/players/123
 	// We can use a simple trick:
-	
+
 	id = getIDFromPath(r.URL.Path)
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {

@@ -155,9 +155,9 @@ func (s *userService) LoginUser(ctx context.Context, email, password string) (st
 
 	// Generate Access Token (6 hours)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"user_id": user.ID,
+		"user_id":  user.ID,
 		"is_admin": user.IsAdmin,
-		"exp":     time.Now().Add(6 * time.Hour).Unix(),
+		"exp":      time.Now().Add(6 * time.Hour).Unix(),
 	})
 	accessToken, err := token.SignedString([]byte(jwtSecret))
 	if err != nil {
@@ -216,9 +216,9 @@ func (s *userService) RefreshUser(ctx context.Context, refreshToken string) (str
 
 	// Generate new Access Token (6 hours)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"user_id": session.UserID,
+		"user_id":  session.UserID,
 		"is_admin": user.IsAdmin,
-		"exp":     time.Now().Add(6 * time.Hour).Unix(),
+		"exp":      time.Now().Add(6 * time.Hour).Unix(),
 	})
 	newAccessToken, err := token.SignedString([]byte(jwtSecret))
 	if err != nil {

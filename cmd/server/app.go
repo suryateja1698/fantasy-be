@@ -116,7 +116,7 @@ func InitRoutes(db *gorm.DB, logger kitlog.Logger) http.Handler {
 			c.JSON(http.StatusUnauthorized, gin.H{"error": "unauthorized"})
 			return
 		}
-		
+
 		// Fetch user from DB directly or use the service
 		var user models.User
 		if err := db.First(&user, userID).Error; err != nil {

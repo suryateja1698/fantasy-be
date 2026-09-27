@@ -2,6 +2,7 @@ package types
 
 import (
 	"errors"
+
 	"github.com/suryateja1698/fantasy-be/pkg/models"
 )
 

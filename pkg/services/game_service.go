@@ -50,7 +50,6 @@ func (s *gameService) GetGameweeks(ctx context.Context) (*types.GetGameweeksResp
 	return &res, nil
 }
 
-
 func (s *gameService) GetFixtures(ctx context.Context, gameweekID int) (*types.GetFixturesResponse, error) {
 	fixtures, err := s.repo.GetFixtures(ctx, gameweekID)
 	if err != nil {

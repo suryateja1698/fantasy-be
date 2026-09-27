@@ -68,28 +68,28 @@ func main() {
 		{Name: "Vinicius Junior", RealTeamID: teams[0].ID, Position: "FWD", Price: 11.0, IsActive: true},
 		{Name: "Jude Bellingham", RealTeamID: teams[0].ID, Position: "MID", Price: 10.5, IsActive: true},
 		{Name: "Thibaut Courtois", RealTeamID: teams[0].ID, Position: "GK", Price: 6.0, IsActive: true},
-		
+
 		// Barcelona
 		{Name: "Robert Lewandowski", RealTeamID: teams[1].ID, Position: "FWD", Price: 10.0, IsActive: true},
 		{Name: "Lamine Yamal", RealTeamID: teams[1].ID, Position: "MID", Price: 8.0, IsActive: true},
 		{Name: "Marc-Andre ter Stegen", RealTeamID: teams[1].ID, Position: "GK", Price: 5.5, IsActive: true},
-		
+
 		// Atletico Madrid
 		{Name: "Antoine Griezmann", RealTeamID: teams[2].ID, Position: "FWD", Price: 9.0, IsActive: true},
 		{Name: "Jan Oblak", RealTeamID: teams[2].ID, Position: "GK", Price: 5.5, IsActive: true},
-		
+
 		// Bayern Munich
 		{Name: "Harry Kane", RealTeamID: teams[3].ID, Position: "FWD", Price: 11.0, IsActive: true},
 		{Name: "Jamal Musiala", RealTeamID: teams[3].ID, Position: "MID", Price: 9.0, IsActive: true},
-		
+
 		// Liverpool
 		{Name: "Mohamed Salah", RealTeamID: teams[4].ID, Position: "MID", Price: 12.5, IsActive: true},
 		{Name: "Virgil van Dijk", RealTeamID: teams[4].ID, Position: "DEF", Price: 6.0, IsActive: true},
-		
+
 		// Manchester United
 		{Name: "Bruno Fernandes", RealTeamID: teams[5].ID, Position: "MID", Price: 8.5, IsActive: true},
 		{Name: "Marcus Rashford", RealTeamID: teams[5].ID, Position: "MID", Price: 7.0, IsActive: true},
-		
+
 		// Ajax
 		{Name: "Steven Bergwijn", RealTeamID: teams[6].ID, Position: "FWD", Price: 7.0, IsActive: true},
 		{Name: "Brian Brobbey", RealTeamID: teams[6].ID, Position: "FWD", Price: 6.5, IsActive: true},
@@ -140,7 +140,7 @@ func main() {
 
 	// 5. Seed Fixtures
 	var fixtures []models.Fixture
-	
+
 	// Seed fixtures only for the 1st gameweek
 	gw := gameweeks[0]
 	fixtures = append(fixtures, models.Fixture{

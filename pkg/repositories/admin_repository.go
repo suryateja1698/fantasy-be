@@ -109,11 +109,11 @@ func (r *adminRepository) GetFixtureStats(ctx context.Context, fixtureID string)
 }
 
 func (r *adminRepository) SaveFixtureStats(ctx context.Context, stats []models.PlayerGameweekStat) error {
-	// Upsert stats: use Save which updates if primary key is non-zero, creates if zero. 
+	// Upsert stats: use Save which updates if primary key is non-zero, creates if zero.
 	// Wait, we need to make sure we don't duplicate. We can just use gorm.Clauses(clause.OnConflict{UpdateAll: true}).Create(&stats)
 	// But let's keep it simple: we can loop and save, or use Save for all.
 	// We'll iterate and update/create based on PlayerID and FixtureID.
-	
+
 	for _, stat := range stats {
 		var player models.Player
 		if err := r.db.WithContext(ctx).First(&player, stat.PlayerID).Error; err != nil {
@@ -121,6 +121,9 @@ func (r *adminRepository) SaveFixtureStats(ctx context.Context, stats []models.P
 		}
 		if stat.CleanSheet && player.Position != "DEF" && player.Position != "GK" {
 			return fmt.Errorf("clean sheet is only applicable to defenders and goalkeepers, player %s is %s", player.Name, player.Position)
+		}
+		if stat.Saves > 0 && player.Position != "GK" {
+			return fmt.Errorf("saves are only applicable to goalkeepers, player %s is %s", player.Name, player.Position)
 		}
 
 		var existing models.PlayerGameweekStat
