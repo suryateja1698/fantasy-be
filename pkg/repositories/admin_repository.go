@@ -126,6 +126,9 @@ func (r *adminRepository) SaveFixtureStats(ctx context.Context, stats []models.P
 			return fmt.Errorf("saves are only applicable to goalkeepers, player %s is %s", player.Name, player.Position)
 		}
 
+		// Calculate points
+		stat.CalculatePoints(player.Position)
+
 		var existing models.PlayerGameweekStat
 		err := r.db.WithContext(ctx).Where("fixture_id = ? AND player_id = ?", stat.FixtureID, stat.PlayerID).First(&existing).Error
 		if err == nil {

@@ -24,3 +24,49 @@ type PlayerGameweekStat struct {
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at"`
 }
+
+func (s *PlayerGameweekStat) CalculatePoints(playerPosition string) {
+	points := 0
+
+	// Minutes played
+	if s.MinutesPlayed >= 60 {
+		points += 2
+	} else if s.MinutesPlayed > 0 {
+		points += 1
+	}
+
+	// Goals
+	if s.Goals > 0 {
+		switch playerPosition {
+		case "GK", "DEF":
+			points += s.Goals * 6
+		case "MID":
+			points += s.Goals * 5
+		case "FWD":
+			points += s.Goals * 4
+		}
+	}
+
+	// Assists
+	points += s.Assists * 3
+
+	// Key passes
+	points += (s.KeyPasses / 2)
+
+	// Tackles
+	points += (s.Tackles / 2)
+
+	// Clean sheet
+	if s.CleanSheet && (playerPosition == "GK" || playerPosition == "DEF") {
+		points += 4
+	}
+
+	// Cards
+	points -= (s.YellowCards * 1)
+	points -= (s.RedCards * 2)
+
+	// Saves
+	points += (s.Saves / 2)
+
+	s.Points = points
+}
