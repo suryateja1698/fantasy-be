@@ -137,6 +137,11 @@ func (r *adminRepository) SaveFixtureStats(ctx context.Context, stats []models.P
 		} else {
 			r.db.WithContext(ctx).Create(&stat)
 		}
+
+		// Update total points for the player
+		var totalPoints int
+		r.db.WithContext(ctx).Model(&models.PlayerGameweekStat{}).Where("player_id = ?", stat.PlayerID).Select("COALESCE(SUM(points), 0)").Scan(&totalPoints)
+		r.db.WithContext(ctx).Model(&models.Player{}).Where("id = ?", stat.PlayerID).Update("total_points", totalPoints)
 	}
 	return nil
 }
