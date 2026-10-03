@@ -2,6 +2,7 @@ package repositories
 
 import (
 	"context"
+	"strings"
 
 	"gorm.io/gorm"
 
@@ -11,7 +12,7 @@ import (
 type GameRepository interface {
 	GetGameweeks(ctx context.Context) ([]models.Gameweek, error)
 	GetFixtures(ctx context.Context, gameweekID int) ([]models.Fixture, error)
-	GetPlayersWithStats(ctx context.Context, position string, club string) ([]PlayerWithStats, error)
+	GetPlayersWithStats(ctx context.Context, position string, club string, searchQuery string) ([]PlayerWithStats, error)
 	GetClubs(ctx context.Context) ([]models.RealTeam, error)
 }
 
@@ -51,13 +52,14 @@ func (r *gameRepository) GetFixtures(ctx context.Context, gameweekID int) ([]mod
 	return fixtures, err
 }
 
-func (r *gameRepository) GetPlayersWithStats(ctx context.Context, position string, club string) ([]PlayerWithStats, error) {
+func (r *gameRepository) GetPlayersWithStats(ctx context.Context, position string, club string, searchQuery string) ([]PlayerWithStats, error) {
 	var players []PlayerWithStats
 
 	query := r.db.WithContext(ctx).
 		Model(&models.Player{}).
 		Select("players.*, COUNT(pgs.id) as matches_played, COALESCE(SUM(pgs.points), 0) as calculated_total_points").
 		Joins("LEFT JOIN player_gameweek_stats pgs ON players.id = pgs.player_id AND pgs.minutes_played > 0").
+		Joins("LEFT JOIN real_teams rt ON players.real_team_id = rt.id").
 		Preload("RealTeam")
 
 	if position != "" && position != "All Positions" && position != "All" {
@@ -65,7 +67,11 @@ func (r *gameRepository) GetPlayersWithStats(ctx context.Context, position strin
 	}
 
 	if club != "" && club != "All Clubs" && club != "All" {
-		query = query.Joins("JOIN real_teams rt ON players.real_team_id = rt.id").Where("rt.name = ?", club)
+		query = query.Where("rt.name = ?", club)
+	}
+
+	if searchQuery != "" {
+		query = query.Where("LOWER(players.name) LIKE ? OR LOWER(rt.name) LIKE ?", "%"+strings.ToLower(searchQuery)+"%", "%"+strings.ToLower(searchQuery)+"%")
 	}
 
 	err := query.Group("players.id").

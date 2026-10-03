@@ -41,7 +41,7 @@ func makeGetFixturesEndpoint(s services.GameService) endpoint.Endpoint {
 func makeGetPlayersEndpoint(s services.GameService) endpoint.Endpoint {
 	return func(ctx context.Context, request interface{}) (interface{}, error) {
 		req := request.(types.GetPlayersRequest)
-		return s.GetPlayers(ctx, req.SortBy, req.SortOrder, req.Position, req.Club)
+		return s.GetPlayers(ctx, req.SortBy, req.SortOrder, req.Position, req.Club, req.SearchQuery)
 	}
 }
 

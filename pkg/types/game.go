@@ -54,8 +54,9 @@ type PlayerResponse struct {
 type GetPlayersRequest struct {
 	SortBy    string `json:"sort_by"`
 	SortOrder string `json:"sort_order"`
-	Position  string `json:"position"`
-	Club      string `json:"club"`
+	Position    string `json:"position"`
+	Club        string `json:"club"`
+	SearchQuery string `json:"search_query"`
 }
 
 type GetPlayersResponse struct {

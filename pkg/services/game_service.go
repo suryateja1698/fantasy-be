@@ -13,7 +13,7 @@ import (
 type GameService interface {
 	GetGameweeks(ctx context.Context) (*types.GetGameweeksResponse, error)
 	GetFixtures(ctx context.Context, gameweekID int) (*types.GetFixturesResponse, error)
-	GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string) (*types.GetPlayersResponse, error)
+	GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string, searchQuery string) (*types.GetPlayersResponse, error)
 	GetClubs(ctx context.Context) (*types.GetClubsResponse, error)
 }
 
@@ -82,8 +82,8 @@ func (s *gameService) GetFixtures(ctx context.Context, gameweekID int) (*types.G
 	return &res, nil
 }
 
-func (s *gameService) GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string) (*types.GetPlayersResponse, error) {
-	players, err := s.repo.GetPlayersWithStats(ctx, position, club)
+func (s *gameService) GetPlayers(ctx context.Context, sortBy string, sortOrder string, position string, club string, searchQuery string) (*types.GetPlayersResponse, error) {
+	players, err := s.repo.GetPlayersWithStats(ctx, position, club, searchQuery)
 	if err != nil {
 		return nil, err
 	}

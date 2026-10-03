@@ -66,6 +66,7 @@ func decodeGetPlayersRequest(_ context.Context, r *http.Request) (interface{}, e
 	sortOrder := r.URL.Query().Get("sortOrder")
 	position := r.URL.Query().Get("position")
 	club := r.URL.Query().Get("club")
+	searchQuery := r.URL.Query().Get("search")
 
 	if sortBy == "" {
 		sortBy = "total_points"
@@ -76,9 +77,10 @@ func decodeGetPlayersRequest(_ context.Context, r *http.Request) (interface{}, e
 
 	return types.GetPlayersRequest{
 		SortBy:    sortBy,
-		SortOrder: sortOrder,
-		Position:  position,
-		Club:      club,
+		SortOrder:   sortOrder,
+		Position:    position,
+		Club:        club,
+		SearchQuery: searchQuery,
 	}, nil
 }
 
