@@ -8,9 +8,9 @@ type PlayerGameweekStat struct {
 	PlayerID      uint      `gorm:"not null" json:"player_id"`
 	Player        Player    `gorm:"foreignKey:PlayerID" json:"player,omitempty"`
 	GameweekID    uint      `gorm:"not null" json:"gameweek_id"`
-	Gameweek      Gameweek  `gorm:"foreignKey:GameweekID" json:"gameweek,omitempty"`
+	Gameweek      Gameweek  `gorm:"foreignKey:GameweekID" json:"-"`
 	FixtureID     uint      `gorm:"not null" json:"fixture_id"`
-	Fixture       Fixture   `gorm:"foreignKey:FixtureID" json:"fixture,omitempty"`
+	Fixture       Fixture   `gorm:"foreignKey:FixtureID" json:"-"`
 	MinutesPlayed int       `gorm:"default:0" json:"minutes_played"`
 	Goals         int       `gorm:"default:0" json:"goals"`
 	Assists       int       `gorm:"default:0" json:"assists"`
