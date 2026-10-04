@@ -162,10 +162,32 @@ func (s *adminService) CreateFixture(ctx context.Context, fixture *models.Fixtur
 }
 
 func (s *adminService) UpdateFixture(ctx context.Context, id string, fixture *models.Fixture) (*models.Fixture, error) {
-	if err := s.validateFixtureKickoffTime(ctx, fixture); err != nil {
-		level.Error(s.logger).Log("msg", "Validation failed for fixture kickoff time", "err", err)
+	existing, err := s.repo.GetFixtureByID(ctx, id)
+	if err != nil {
+		level.Error(s.logger).Log("msg", "Failed to find fixture to update", "err", err, "id", id)
 		return nil, err
 	}
+
+	if fixture.GameweekID == 0 {
+		fixture.GameweekID = existing.GameweekID
+	}
+	if fixture.HomeTeamID == 0 {
+		fixture.HomeTeamID = existing.HomeTeamID
+	}
+	if fixture.AwayTeamID == 0 {
+		fixture.AwayTeamID = existing.AwayTeamID
+	}
+	if fixture.KickoffTime.IsZero() {
+		fixture.KickoffTime = existing.KickoffTime
+	}
+
+	if !fixture.KickoffTime.Equal(existing.KickoffTime) || fixture.GameweekID != existing.GameweekID {
+		if err := s.validateFixtureKickoffTime(ctx, fixture); err != nil {
+			level.Error(s.logger).Log("msg", "Validation failed for fixture kickoff time", "err", err)
+			return nil, err
+		}
+	}
+
 	if err := s.repo.UpdateFixture(ctx, id, fixture); err != nil {
 		level.Error(s.logger).Log("msg", "Failed to update fixture", "err", err, "id", id)
 		return nil, err

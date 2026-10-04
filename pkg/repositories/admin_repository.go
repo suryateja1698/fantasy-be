@@ -15,6 +15,7 @@ type AdminRepository interface {
 	DeletePlayer(ctx context.Context, id string) error
 	CreateGameweek(ctx context.Context, gw *models.Gameweek) error
 	UpdateGameweek(ctx context.Context, id string, gw *models.Gameweek) error
+	GetFixtureByID(ctx context.Context, id string) (*models.Fixture, error)
 	CreateFixture(ctx context.Context, fixture *models.Fixture) error
 	UpdateFixture(ctx context.Context, id string, fixture *models.Fixture) error
 	CreateRealTeam(ctx context.Context, team *models.RealTeam) error
@@ -63,6 +64,14 @@ func (r *adminRepository) UpdateGameweek(ctx context.Context, id string, gw *mod
 	return r.db.WithContext(ctx).Save(gw).Error
 }
 
+func (r *adminRepository) GetFixtureByID(ctx context.Context, id string) (*models.Fixture, error) {
+	var f models.Fixture
+	if err := r.db.WithContext(ctx).First(&f, id).Error; err != nil {
+		return nil, err
+	}
+	return &f, nil
+}
+
 func (r *adminRepository) CreateFixture(ctx context.Context, fixture *models.Fixture) error {
 	return r.db.WithContext(ctx).Create(fixture).Error
 }
@@ -73,6 +82,19 @@ func (r *adminRepository) UpdateFixture(ctx context.Context, id string, fixture 
 		return err
 	}
 	fixture.ID = f.ID
+	fixture.CreatedAt = f.CreatedAt
+	if fixture.GameweekID == 0 {
+		fixture.GameweekID = f.GameweekID
+	}
+	if fixture.HomeTeamID == 0 {
+		fixture.HomeTeamID = f.HomeTeamID
+	}
+	if fixture.AwayTeamID == 0 {
+		fixture.AwayTeamID = f.AwayTeamID
+	}
+	if fixture.KickoffTime.IsZero() {
+		fixture.KickoffTime = f.KickoffTime
+	}
 	return r.db.WithContext(ctx).Save(fixture).Error
 }
 

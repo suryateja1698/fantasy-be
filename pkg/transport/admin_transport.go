@@ -157,10 +157,7 @@ func decodeUpdateFixtureRequest(_ context.Context, r *http.Request) (interface{}
 }
 
 func getIDFromPath(path string) string {
-	// Simple path split, assuming /players/:id
-	// It's not ideal, but Works for this simple wrap.
-	// e.g., /api/admin/players/123
-	parts := strings.Split(path, "/")
+	parts := strings.Split(strings.TrimRight(path, "/"), "/")
 	if len(parts) > 0 {
 		return parts[len(parts)-1]
 	}
